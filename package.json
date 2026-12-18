@@ -1,6 +1,7 @@
 {
   "name": "kulak-kabarigi",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Kulak Kabarığı - Spotify dinleme verisiyle arkadaşını ne kadar tanıdığını ölçen çevrimiçi quiz. Yapımcı: Arda Avşar",
   "type": "module",
   "main": "server.js",
