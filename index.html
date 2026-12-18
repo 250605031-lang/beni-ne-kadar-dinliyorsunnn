@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17143B">
+<title>Kulak Kabarığı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#17143B; --bg2:#221D58; --line:#3C3596; --text:#F5F1FF; --muted:#B7B0E8;
+  --pink:#FF5C7A; --yellow:#FFD24A; --teal:#3DD6C6;
+  --display:'Bricolage Grotesque','Arial Black',system-ui,sans-serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.wrap{max-width:480px;margin:0 auto;padding:20px 18px 40px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.02;letter-spacing:-.02em}
+.logo{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px 20px;font-weight:700;font-size:18px;background:var(--pink);color:#2A0612;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+.btn.spotify{background:#1ED760;color:#06210F}
+.stack{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1}
+.foot{margin-top:28px;text-align:center;color:var(--muted);font-size:14px}
+
+/* Karşılama */
+.hero{margin:6vh 0 28px}
+.hero h1{font-weight:800;font-size:clamp(52px,17vw,76px);margin-bottom:18px}
+.hero p{font-size:19px;max-width:30ch;margin:0}
+.demo{display:flex;align-items:center;gap:10px;margin:26px 0 30px;flex-wrap:wrap}
+.chip{font-family:var(--display);font-weight:800;font-size:22px;padding:10px 16px;border-radius:999px;background:var(--bg2);border:2px solid var(--line)}
+.vs{width:38px;height:38px;border-radius:50%;background:var(--yellow);color:#2B2100;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;transform:rotate(-8deg)}
+.note{background:var(--bg2);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--muted)}
+.error{background:#4A1230;border:2px solid var(--pink);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+
+/* Lobi */
+.code{font-family:var(--display);font-weight:800;font-size:64px;letter-spacing:.08em;text-align:center;margin:6px 0 4px}
+.players{display:flex;flex-direction:column;gap:10px;margin:22px 0}
+.player{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:16px;padding:12px 14px}
+.player.off{opacity:.55}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.pname{font-weight:700}
+.empty{border:2px dashed var(--line);background:transparent;color:var(--muted)}
+
+/* Skor çubuğu */
+.scorebar{display:flex;gap:8px;align-items:center}
+.score{display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:999px;padding:5px 12px 5px 5px;font-weight:700}
+.score .avatar{width:28px;height:28px;font-size:12px}
+.score b{color:var(--yellow);font-family:var(--display);font-size:20px}
+.round{font-size:14px;color:var(--muted);margin-bottom:8px}
+
+/* Soru */
+.q{font-family:var(--display);font-weight:800;font-size:30px;margin:4px 0 20px}
+.duel{position:relative;display:grid;gap:14px}
+.opt{position:relative;display:flex;align-items:center;gap:16px;text-align:left;background:var(--bg2);border:3px solid var(--line);border-radius:22px;padding:12px;min-height:116px}
+.opt .art{width:92px;height:92px;border-radius:16px;object-fit:cover;background:var(--line);flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:34px;overflow:hidden}
+.opt .art img{width:100%;height:100%;object-fit:cover}
+.opt .nm{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;overflow-wrap:anywhere}
+.opt:hover:not([disabled]){border-color:var(--muted)}
+.opt.picked{border-color:var(--pink);background:#3A1F58}
+.opt.truth{border-color:var(--teal)}
+.opt[disabled]{cursor:default}
+.duel .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:2;border:4px solid var(--bg)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line)}
+.tag.sp{background:var(--teal);color:#04302B}
+.wait{text-align:center;color:var(--muted);margin:22px 0 0}
+
+/* Sonuç */
+.verdict{border-radius:20px;padding:18px;margin:20px 0 14px;font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1}
+.verdict.win{background:var(--teal);color:#04302B}
+.verdict.lose{background:var(--bg2);border:2px solid var(--line)}
+.verdict span{display:block;font-family:var(--body);font-weight:500;font-size:16px;margin-top:6px}
+
+/* Final */
+.podium{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+.row{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:18px;padding:14px}
+.row.first{background:var(--yellow);color:#2B2100}
+.row .big{margin-left:auto;font-family:var(--display);font-weight:800;font-size:34px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;z-index:10}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">Yükleniyor…</p></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function(){
+  const app = document.getElementById('app');
+  const params = new URLSearchParams(location.search);
+  const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const errParam = params.get('error');
+
+  let auth = null, state = null, notice = null, toastTimer = null;
+  const socket = io();
+
+  /* ---------- yardımcılar ---------- */
+  function h(tag, props, ...kids){
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})){
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()){
+      if (k == null || k === false) continue;
+      e.append(k.nodeType ? k : document.createTextNode(String(k)));
+    }
+    return e;
+  }
+  function avatar(p, cls){
+    const box = h('div', {class: cls || 'avatar'});
+    if (p.avatar){ box.append(h('img', {src: p.avatar, alt: '', referrerpolicy: 'no-referrer'})); }
+    else { box.textContent = (p.name || '?').trim().charAt(0).toUpperCase(); }
+    return box;
+  }
+  function artistArt(a){
+    const box = h('div', {class: 'art'});
+    if (a.image){ box.append(h('img', {src: a.image, alt: '', referrerpolicy: 'no-referrer'})); }
+    else { box.textContent = (a.name || '?').charAt(0).toUpperCase(); }
+    return box;
+  }
+  function show(...nodes){ app.replaceChildren(...nodes); window.scrollTo(0, 0); }
+  function toast(msg){
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = h('div', {class: 'toast', role: 'status'}, msg);
+    document.body.append(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.remove(), 2400);
+  }
+  const player = (id) => state.players.find(p => p.id === id);
+  const firstName = (p) => (p.name || '').split(' ')[0];
+
+  const ERRORS = {
+    denied: 'Spotify erişimine izin vermedin. Oynamak için "Kabul et" demen gerekiyor.',
+    notallowed: 'Bu Spotify hesabı uygulamaya henüz eklenmemiş. Oyunu kuran kişiden seni Spotify geliştirici panelindeki kullanıcı listesine eklemesini iste.',
+    spotify: 'Spotify\'dan veri alınamadı. Birkaç dakika sonra tekrar dene.',
+    login: 'Giriş tamamlanamadı. Tekrar dene.',
+    no_room: 'Bu oda bulunamadı. Kod yanlış olabilir ya da oda kapanmış.',
+    full: 'Bu oda dolu, içinde zaten iki kişi var.',
+    started: 'Bu odadaki oyun çoktan başlamış.',
+    not_host: 'Oyunu yalnızca odayı kuran kişi başlatabilir.',
+    need_two: 'Başlamak için bir arkadaşının odaya katılması gerekiyor.',
+    few_artists: 'Spotify\'da yeterince dinleme geçmişi yok, soru üretilemedi.'
+  };
+  function errorBox(){
+    if (!notice) return null;
+    return h('div', {class: 'error', role: 'alert'}, notice);
+  }
+
+  /* ---------- ekranlar ---------- */
+  function renderWelcome(){
+    const loginUrl = '/login' + (roomParam ? '?room=' + roomParam : '');
+    show(
+      h('div', {class: 'top'}, h('div', {class: 'logo'}, 'Kulak Kabarığı')),
+      errorBox(),
+      h('div', {class: 'hero'},
+        h('h1', {}, 'Kulak Kabarığı'),
+        h('p', {}, roomParam
+          ? 'Bir arkadaşın seni oyuna çağırdı. Spotify\'ınla bağlan, kim kimi daha iyi tanıyor görelim.'
+          : 'Arkadaşının Spotify\'da neyi daha çok dinlediğini ne kadar iyi bilirsin?')
+      ),
+      h('div', {class: 'demo', 'aria-hidden': 'true'},
+        h('span', {class: 'chip'}, 'Murat Boz'), h('span', {class: 'vs'}, 'VS'), h('span', {class: 'chip'}, 'Hadise')
+      ),
+      h('a', {class: 'btn spotify', href: loginUrl}, 'Spotify ile bağlan'),
+      h('p', {class: 'note', style: 'margin-top:16px'},
+        'Yalnızca en çok dinlediğin sanatçıların listesi okunur. Şarkı çalamaz, hesabında değişiklik yapamayız ve Spotify erişim anahtarını saklamayız.'),
+      h('div', {class: 'grow'}),
+      h('div', {class: 'foot'}, 'Yapımcı: Arda Avşar')
+    );
+  }
+
+  function renderHome(){
+    show(
+      h('div', {class: 'top'}, h('div', {class: 'logo'}, 'Kulak Kabarığı'),
+        h('a', {class: 'small muted', href: '/logout'}, 'Çıkış')),
+      errorBox(),
+      h('div', {class: 'hero'},
+        h('h1', {style: 'font-size:44px'}, 'Merhaba ' + firstName({name: auth.name}) + '!'),
+        h('p', {}, 'Bir oda kur, davet linkini arkadaşına gönder. İkiniz de bağlanınca oyun başlar.')
+      ),
+      h('button', {class: 'btn', onclick: () => { notice = null; socket.emit('room:create'); }}, 'Oda kur'),
+      h('div', {class: 'grow'}),
+      h('div', {class: 'foot'}, 'Yapımcı: Arda Avşar')
+    );
+  }
+
+  function renderLobby(v){
+    const full = v.players.length === 2;
+    const me = player(v.me);
+    const share = async () => {
+      const data = {title: 'Kulak Kabarığı', text: 'Kulak Kabarığı\'nda seninle oynamak istiyorum! Linke tıkla, Spotify ile bağlan:', url: v.inviteUrl};
+      try {
+        if (navigator.share){ await navigator.share(data); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(v.inviteUrl); toast('Davet linki kopyalandı'); }
+      catch (e) { window.prompt('Davet linki:', v.inviteUrl); }
+    };
+    const rows = v.players.map(p => h('div', {class: 'player' + (p.online ? '' : ' off')},
+      avatar(p), h('div', {},
+        h('div', {class: 'pname'}, p.name + (p.id === v.me ? ' (sen)' : '')),
+        h('div', {class: 'small muted'}, p.isHost ? 'Oda sahibi' : 'Davetli')
+      )));
+    if (!full) rows.push(h('div', {class: 'player empty'}, h('div', {class: 'avatar'}, '?'), h('div', {}, 'Arkadaşın bekleniyor…')));
+
+    show(
+      h('div', {class: 'top'}, h('div', {class: 'logo'}, 'Kulak Kabarığı'),
+        h('button', {class: 'small muted', style: 'background:none;border:0;padding:0', onclick: () => socket.emit('room:leave')}, 'Odadan ayrıl')),
+      errorBox(),
+      h('div', {class: 'muted', style: 'text-align:center'}, 'Oda kodu'),
+      h('div', {class: 'code'}, v.code),
+      h('div', {class: 'players'}, rows),
+      h('div', {class: 'stack'},
+        !full ? h('button', {class: 'btn', onclick: share}, 'Arkadaşını davet et') : null,
+        full && me.isHost ? h('button', {class: 'btn', onclick: () => { notice = null; socket.emit('game:start'); }}, 'Oyunu başlat') : null,
+        full && !me.isHost ? h('p', {class: 'wait'}, 'Oda sahibinin oyunu başlatması bekleniyor…') : null,
+        !full ? h('button', {class: 'btn ghost', onclick: async () => { try{ await navigator.clipboard.writeText(v.inviteUrl); toast('Link kopyalandı'); }catch(e){ window.prompt('Davet linki:', v.inviteUrl); } }}, 'Linki kopyala') : null
+      ),
+      h('div', {class: 'grow'}),
+      h('div', {class: 'foot'}, v.total + ' tur, roller sırayla değişir')
+    );
+  }
+
+  function scorebar(v){
+    return h('div', {class: 'scorebar'}, v.players.map(p =>
+      h('div', {class: 'score', title: p.name}, avatar(p), h('b', {}, p.score))));
+  }
+  function header(v){
+    return h('div', {class: 'top'}, h('div', {class: 'logo'}, 'Kulak Kabarığı'), scorebar(v));
+  }
+
+  function renderQuestion(v){
+    const subject = player(v.subjectId);
+    const isSubject = v.role === 'subject';
+    const prompt = isSubject
+      ? 'Sen hangisini daha çok dinledin?'
+      : firstName(subject) + ' hangisini daha çok dinledi?';
+    const sub = isSubject
+      ? 'Dürüst cevapla. Arkadaşın seni tahmin edecek.'
+      : 'Tahmin et. ' + firstName(subject) + ' kendi cevabını işaretliyor.';
+
+    const opts = v.options.map((a, i) => h('button', {
+      class: 'opt' + (v.myChoice === i ? ' picked' : ''),
+      disabled: v.answered,
+      'aria-pressed': v.myChoice === i ? 'true' : 'false',
+      onclick: () => socket.emit('answer', {choice: i})
+    }, artistArt(a), h('div', {class: 'nm'}, a.name)));
+
+    show(
+      header(v),
+      h('div', {class: 'round'}, 'Tur ' + (v.round + 1) + ' / ' + v.total),
+      h('h2', {class: 'q'}, prompt),
+      h('p', {class: 'muted small', style: 'margin:-8px 0 18px'}, sub),
+      h('div', {class: 'duel'}, opts, h('div', {class: 'vs', 'aria-hidden': 'true'}, 'VS')),
+      v.answered ? h('p', {class: 'wait', role: 'status'}, 'Cevabın alındı. Diğer oyuncu bekleniyor…') : null
+    );
+  }
+
+  function renderReveal(v){
+    const r = v.result;
+    const subject = player(r.subjectId), guesser = player(r.guesserId);
+    const subjPick = r.answers[r.subjectId], guessPick = r.answers[r.guesserId];
+
+    const opts = v.options.map((a, i) => {
+      const tags = [];
+      if (subjPick === i) tags.push(h('span', {class: 'tag'}, firstName(subject) + ' seçti'));
+      if (guessPick === i) tags.push(h('span', {class: 'tag'}, firstName(guesser) + ' tahmin etti'));
+      if (r.correct === i) tags.push(h('span', {class: 'tag sp'}, 'Spotify: daha çok (#' + r.ranks[i] + ')'));
+      else tags.push(h('span', {class: 'tag'}, 'Spotify: #' + r.ranks[i]));
+      return h('div', {class: 'opt' + (r.correct === i ? ' truth' : '') + (subjPick === i || guessPick === i ? ' picked' : ''), style: 'cursor:default'},
+        artistArt(a), h('div', {}, h('div', {class: 'nm'}, a.name), h('div', {class: 'tags'}, tags)));
+    });
+
+    const verdict = r.match
+      ? h('div', {class: 'verdict win'}, 'Tuttu! ' + firstName(guesser) + ' +1 puan',
+          h('span', {}, 'İkiniz de aynı sanatçıyı seçtiniz.'))
+      : h('div', {class: 'verdict lose'}, 'Tutmadı.',
+          h('span', {}, firstName(guesser) + ' bu turda puan alamadı.'));
+    const last = v.round + 1 >= v.total;
+
+    show(
+      header(v),
+      h('div', {class: 'round'}, 'Tur ' + (v.round + 1) + ' / ' + v.total),
+      verdict,
+      h('div', {class: 'duel'}, opts),
+      !r.spotifyAgree ? h('p', {class: 'muted small'}, 'Not: ' + firstName(subject) + ' Spotify verisinin söylediğinden farklı bir sanatçı seçti, puan yine iki oyuncunun eşleşmesine göre verilir.') : null,
+      h('div', {style: 'height:16px'}),
+      h('button', {class: 'btn', onclick: () => socket.emit('next', {round: v.round})}, last ? 'Sonuçları gör' : 'Sonraki tur')
+    );
+  }
+
+  function renderFinal(v){
+    const sorted = [...v.players].sort((a, b) => b.score - a.score);
+    const tie = sorted.length === 2 && sorted[0].score === sorted[1].score;
+    const me = player(v.me);
+    const rows = sorted.map((p, i) => h('div', {class: 'row' + (!tie && i === 0 ? ' first' : '')},
+      avatar(p), h('div', {class: 'pname'}, p.name), h('div', {class: 'big'}, p.score)));
+    show(
+      h('div', {class: 'top'}, h('div', {class: 'logo'}, 'Kulak Kabarığı')),
+      h('h1', {style: 'font-size:48px;margin-top:10px'}, tie ? 'Berabere!' : firstName(sorted[0]) + ' kazandı!'),
+      h('p', {class: 'muted'}, tie ? 'Birbirinizi aynı derecede iyi tanıyorsunuz.' : 'Puan, karşı tarafın seçimini doğru tahmin edene yazılır.'),
+      h('div', {class: 'podium'}, rows),
+      me.isHost
+        ? h('button', {class: 'btn', onclick: () => socket.emit('rematch')}, 'Tekrar oyna')
+        : h('p', {class: 'wait'}, 'Oda sahibi tekrar oynamayı başlatabilir.'),
+      h('div', {style: 'height:12px'}),
+      h('button', {class: 'btn ghost', onclick: () => socket.emit('room:leave')}, 'Odadan ayrıl'),
+      h('div', {class: 'grow'}),
+      h('div', {class: 'foot'}, 'Yapımcı: Arda Avşar')
+    );
+  }
+
+  function render(){
+    if (!auth) return;
+    if (!auth.loggedIn) return renderWelcome();
+    if (!state) return renderHome();
+    if (state.phase === 'lobby') return renderLobby(state);
+    if (state.phase === 'question') return renderQuestion(state);
+    if (state.phase === 'reveal') return renderReveal(state);
+    if (state.phase === 'final') return renderFinal(state);
+  }
+
+  /* ---------- bağlantı olayları ---------- */
+  if (errParam && ERRORS[errParam]) notice = ERRORS[errParam];
+
+  socket.on('auth', (a) => {
+    auth = a;
+    if (a.loggedIn && roomParam && !state) socket.emit('room:join', {code: roomParam});
+    render();
+  });
+  socket.on('state', (s) => {
+    state = s;
+    notice = null;
+    history.replaceState(null, '', '/?room=' + s.code);
+    render();
+  });
+  socket.on('left', () => {
+    state = null;
+    history.replaceState(null, '', '/');
+    render();
+  });
+  socket.on('err', (e) => {
+    notice = ERRORS[e.code] || 'Bir sorun oluştu.';
+    if (e.code === 'no_room' || e.code === 'full' || e.code === 'started') history.replaceState(null, '', '/');
+    render();
+  });
+  socket.on('disconnect', () => toast('Bağlantı koptu, yeniden deneniyor…'));
+  socket.on('connect', () => { if (auth) toast('Bağlandı'); });
+})();
+</script>
+</body>
+</html>
